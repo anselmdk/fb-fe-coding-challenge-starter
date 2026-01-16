@@ -1,157 +1,121 @@
-# Team Incident Dashboard - Starter Project
+# Team Incident Dashboard
 
-A minimal React + TypeScript + Vite starter project for the coding challenge.
+A React + TypeScript application built as part of a coding challenge.
 
-> **Note**: This is a starter project for a coding challenge. See [candidate-brief.md](candidate-brief.md) for the full requirements and task description.
+It focuses on a clean incident management flow: listing, filtering, creating, and updating incidents with predictable loading, error, and validation states.
+
+---
+
+## Tech Stack
+
+- **React**
+- **TypeScript**
+- **Vite**
+- **React Query (TanStack Query)** for server-state management
+- **Tailwind CSS**
+- **Vitest + Testing Library**
+
+---
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js 18+
-- npm or yarn
-
-### Installation
+### Install dependencies
 
 ```bash
 npm install
 ```
 
-### Development
+### Start the development server
 
 ```bash
 npm run dev
 ```
 
-Opens the app at [http://localhost:5173](http://localhost:5173)
+### The application will be available at:
 
-### Testing
+```bash
+http://localhost:5173
+```
 
+### Running Tests
+#### Running All Tests
 ```bash
 npm test
 ```
 
-### Build
-
+#### Run tests once (CI-style)
 ```bash
-npm run build
+npm test:run
 ```
 
-## Project Structure
+## Features
 
-```
-src/
-├── api/                  # Mock API with localStorage persistence
-│   ├── index.ts          # API exports
-│   ├── mockApi.ts        # API client with simulated delay
-│   ├── seedData.ts       # Default data for incidents and users
-│   ├── storage.ts        # localStorage persistence layer
-│   └── types.ts          # TypeScript types
-├── test/
-│   └── setup.ts          # Test setup
-├── App.css
-├── App.test.tsx
-├── App.tsx
-├── index.css
-├── main.tsx
-└── vite-env.d.ts
-```
+- List incidents with title, status, severity, assignee, and timestamps
+- Filter incidents by status, severity, assignee (including **Unassigned**), and title search
+- Create incidents with required field validation and user feedback
+- Update incidents (edit) including **re-assigning / unassigning** assignees and changing status/severity
+- Delete incidents with success feedback
+- View incident status history
+- Pagination for larger datasets
+- Clear loading, error, and success states
+- Responsive layout for common screen sizes
 
-## Mock API
+---
 
-The starter includes a mock API that intercepts `fetch()` requests to `/api/*` endpoints. Data is persisted in localStorage and survives page refreshes.
+## Architecture & Design Notes
 
-The mock API is automatically initialized in `main.tsx`.
+- Server-side state (incidents and users) is managed using **React Query**, providing caching, loading, error handling, and query invalidation.
+- UI-specific state such as filters, pagination, and modal visibility is handled locally with React hooks.
+- A feature-based folder structure is used to keep related logic and components close together.
+- Incident creation and editing are handled in a modal to keep the user flow focused and avoid unnecessary routing complexity.
+- Styling is implemented with **Tailwind CSS** to enable fast iteration and consistent UI patterns.
 
-### Available Endpoints
+---
 
-| Method | Endpoint             | Description            |
-| ------ | -------------------- | ---------------------- |
-| GET    | `/api/incidents`     | List all incidents     |
-| GET    | `/api/incidents/:id` | Get incident by ID     |
-| POST   | `/api/incidents`     | Create new incident    |
-| PATCH  | `/api/incidents/:id` | Update incident        |
-| DELETE | `/api/incidents/:id` | Delete incident        |
-| GET    | `/api/users`         | List all users         |
-| POST   | `/api/reset`         | Reset data to defaults |
+## Testing Approach
 
-### Usage Example
+Tests focus on core behavior and edge cases rather than exhaustive coverage.
 
-Use standard `fetch()` calls just like you would with a real REST API:
+- Domain-level tests for filtering and option generation
+- Model tests for form validation and patch generation
+- Component tests for filters and modal behavior
+- API client tests to verify request and error handling
 
-```typescript
-// Fetch all incidents
-const response = await fetch("/api/incidents");
-const incidents = await response.json();
+---
 
-// Fetch a single incident
-const response = await fetch("/api/incidents/inc-1");
-const incident = await response.json();
+## Accessibility Considerations
 
-// Create an incident
-const response = await fetch("/api/incidents", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    title: "New issue",
-    description: "Description here",
-    severity: "Medium",
-    assigneeId: "user-1",
-  }),
-});
-const newIncident = await response.json();
+- Semantic HTML elements are used throughout
+- All form controls are labeled
+- Keyboard interaction is supported for core flows
+- Modals include appropriate ARIA roles and attributes
+- Disabled and loading states are clearly communicated
 
-// Update an incident
-const response = await fetch("/api/incidents/inc-1", {
-  method: "PATCH",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    status: "In Progress",
-    assigneeId: "user-2",
-  }),
-});
-const updated = await response.json();
+---
 
-// Delete an incident
-await fetch("/api/incidents/inc-1", { method: "DELETE" });
+## Trade-offs & Limitations
 
-// Get users for assignee dropdown
-const response = await fetch("/api/users");
-const users = await response.json();
+- Routing was intentionally kept out of scope; incident details are displayed in a modal.
+- Optimistic updates are limited to explicit loading and success feedback.
+- Accessibility considerations focus on core flows rather than a full audit.
 
-// Reset data to defaults
-await fetch("/api/reset", { method: "POST" });
-```
+---
 
-### Data Types
+## Use of AI
 
-```typescript
-type IncidentStatus = "Open" | "In Progress" | "Resolved";
-type IncidentSeverity = "Low" | "Medium" | "High" | "Critical";
+AI tools were used as a productivity and learning aid during development.
 
-interface Incident {
-  id: string;
-  title: string;
-  description: string;
-  status: IncidentStatus;
-  severity: IncidentSeverity;
-  assigneeId: string | null;
-  createdAt: string;
-  updatedAt: string;
-  statusHistory: StatusHistoryEntry[];
-}
+- AI was used to speed up repetitive tasks such as test scaffolding and generating Tailwind CSS utility classes.
+- React Query was intentionally chosen to explore a different server-state management approach.
+- During this process, AI tools were used to validate concepts and clarify best practices related to React Query.
+- All generated code was reviewed, adapted, and refined manually. Architectural decisions and final implementation choices were made by the developer.
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-}
-```
+## Screenshots
 
-## Stack
+![Desktop view](docs/screenshot-4.png)
 
-- **React 18** - UI library
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **Vitest** - Testing
-- **React Testing Library** - Component testing
+![Desktop view](docs/screenshot-7.png)
+
+![Mobile view](docs/screenshot-1.png)
+
+![Tablet view](docs/screenshot-8.png)
